@@ -8,10 +8,10 @@ It works with any path printed in the terminal, whether it comes from an AI tool
 
 ## Install
 
-1. Download `open-outside-1.0.0.vsix` from the [latest release](https://github.com/navsterx/open-outside/releases/latest).
+1. Download `open-outside-1.0.1.vsix` from the [latest release](https://github.com/navsterx/open-outside/releases/latest).
 2. In VS Code, open the Extensions panel, then its `...` menu, and choose **Install from VSIX...**
 
-Or in a terminal: `code --install-extension open-outside-1.0.0.vsix`
+Or in a terminal: `code --install-extension open-outside-1.0.1.vsix`
 
 ## Use
 
@@ -23,6 +23,7 @@ Ctrl+click a path in VS Code's terminal (Cmd+click on a Mac). It understands ful
 | --- | --- |
 | `openOutside.fileTypes` | The file types that open in their default app. Images, videos, sounds, PDFs and Office files to begin with. |
 | `openOutside.folders` | Whether folders open in the file manager. On to begin with. |
+| `openOutside.showFullPaths` | Asks programs to print links as full paths, by setting `FORCE_HYPERLINK=0` in new terminals. On to begin with. Web links are then printed in full too. |
 
 ## Systems
 
@@ -31,6 +32,7 @@ Ctrl+click a path in VS Code's terminal (Cmd+click on a Mac). It understands ful
 
 ## Limits
 
+- After installing, open a new terminal and start Claude Code there. Links in terminals that were already open can still open in VS Code.
 - Paths with spaces only work as `file://` links with `%20`.
 - A long path that a program has split over two lines isn't recognised.
 - Files on another computer (SSH, WSL, containers) aren't opened, and neither are Windows network paths (`\\server\share`).

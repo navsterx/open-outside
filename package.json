@@ -2,7 +2,7 @@
   "name": "open-outside",
   "displayName": "Open Outside: Terminal Links",
   "description": "Ctrl+click paths in the terminal to open folders and files in their default apps. Handy for previewing what Claude Code and other AI CLIs make for you.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "publisher": "navsterx",
   "repository": { "type": "git", "url": "https://github.com/navsterx/open-outside.git" },
   "license": "MIT",
@@ -33,6 +33,11 @@
           "type": "boolean",
           "default": true,
           "description": "Open folders in the file manager."
+        },
+        "openOutside.showFullPaths": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Ask programs to print links as full paths, by setting `FORCE_HYPERLINK=0` in the terminal. Without this, VS Code itself opens the files that Claude Code links to. Applies to new terminals."
         }
       }
     }

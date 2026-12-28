@@ -9,8 +9,21 @@ function open({ target }) {
     .unref();
 }
 
+// Claude Code and others can hide a path behind a clickable word. VS Code opens those links itself and never offers them to
+// extensions, so ask programs to print the path instead. Only terminals opened afterwards see this.
+function showFullPaths(variables) {
+  variables.description = 'Shows links as full paths, so they can open in their default app';
+  if (vscode.workspace.getConfiguration('openOutside').get('showFullPaths', true)) variables.replace('FORCE_HYPERLINK', '0');
+  else variables.delete('FORCE_HYPERLINK');
+}
+
 function activate(context) {
+  const variables = context.environmentVariableCollection;
+  showFullPaths(variables);
   context.subscriptions.push(
+    vscode.workspace.onDidChangeConfiguration((event) => {
+      if (event.affectsConfiguration('openOutside.showFullPaths')) showFullPaths(variables);
+    }),
     vscode.window.registerTerminalLinkProvider({
       provideTerminalLinks({ line, terminal }) {
         const settings = vscode.workspace.getConfiguration('openOutside');
