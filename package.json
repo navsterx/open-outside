@@ -1,0 +1,44 @@
+{
+  "name": "open-outside",
+  "displayName": "Open Outside: Terminal Links",
+  "description": "Ctrl+click paths in the terminal to open folders and files in their default apps. Handy for previewing what Claude Code and other AI CLIs make for you.",
+  "version": "1.0.0",
+  "publisher": "navsterx",
+  "repository": { "type": "git", "url": "https://github.com/navsterx/open-outside.git" },
+  "license": "MIT",
+  "icon": "images/icon.png",
+  "galleryBanner": { "color": "#17233A", "theme": "dark" },
+  "engines": { "vscode": "^1.90.0" },
+  "categories": ["Other"],
+  "keywords": ["claude code", "ai cli", "terminal links", "file manager", "preview"],
+  "extensionKind": ["ui"],
+  "main": "./extension.js",
+  "activationEvents": ["onStartupFinished"],
+  "contributes": {
+    "configuration": {
+      "title": "Open Outside",
+      "properties": {
+        "openOutside.fileTypes": {
+          "type": "array",
+          "items": { "type": "string" },
+          "uniqueItems": true,
+          "default": [
+            "png", "jpg", "jpeg", "gif", "webp", "bmp", "tif", "tiff", "svg", "avif", "heic", "ico", "psd", "kra", "xcf",
+            "mp4", "mkv", "webm", "mov", "avi", "ogv", "mp3", "wav", "ogg", "flac", "m4a", "opus",
+            "pdf", "doc", "docx", "odt", "xls", "xlsx", "ods", "ppt", "pptx", "odp", "epub"
+          ],
+          "markdownDescription": "File types that open in their default app, without the dot. Everything else opens in VS Code as usual."
+        },
+        "openOutside.folders": {
+          "type": "boolean",
+          "default": true,
+          "description": "Open folders in the file manager."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "test": "node --test",
+    "package": "npx @vscode/vsce package"
+  }
+}
