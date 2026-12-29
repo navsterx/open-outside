@@ -6,6 +6,8 @@ With Open Outside, Ctrl+clicking an image, video, document or web page gives you
 
 Prefer one click? You can skip the menu and have files open straight away.
 
+![Ctrl+clicking a picture's path in the terminal, choosing Open from the menu, and the picture opening in its own window](images/demo.gif)
+
 It works with any path printed in the terminal, whether it comes from an AI tool, a build script or `ls`.
 
 ## Install

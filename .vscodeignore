@@ -2,3 +2,4 @@ test/**
 .gitignore
 .remember/**
 .github/**
+images/demo.gif
