@@ -2,27 +2,47 @@
 
 AI tools like Claude Code often finish by giving you a path: a folder of screenshots, an image, a video or a PDF. Normally, Ctrl+clicking it keeps you inside VS Code.
 
-With Open Outside, folders open in your file manager, and images, videos and documents open in their default apps. Code and text files still open in VS Code.
+With Open Outside, Ctrl+clicking an image, video, document or web page gives you a small menu: open it in its default app, show it in its folder, open it in VS Code or copy its path. Folders open straight in your file manager. Other code and text files still open in VS Code.
+
+Prefer one click? You can skip the menu and have files open straight away.
 
 It works with any path printed in the terminal, whether it comes from an AI tool, a build script or `ls`.
 
 ## Install
 
-1. Download `open-outside-1.0.1.vsix` from the [latest release](https://github.com/navsterx/open-outside/releases/latest).
+1. Download `open-outside-1.1.0.vsix` from the [latest release](https://github.com/navsterx/open-outside/releases/latest).
 2. In VS Code, open the Extensions panel, then its `...` menu, and choose **Install from VSIX...**
 
-Or in a terminal: `code --install-extension open-outside-1.0.1.vsix`
+Or in a terminal: `code --install-extension open-outside-1.1.0.vsix`
 
 ## Use
 
 Ctrl+click a path in VS Code's terminal (Cmd+click on a Mac). It understands full paths, `~`, `file://` links and paths relative to the folder you're in.
 
+## The menu
+
+| Choice | What it does |
+| --- | --- |
+| **Open** | Opens the file in its default app. Already selected, so just press Enter. |
+| **Show in folder** | Opens the file manager with the file selected. |
+| **Open in VS Code** | Opens the file in a tab. |
+| **Copy path** | Copies the full path. |
+
+Press Esc to close the menu. Folders always open straight away.
+
+To skip the menu and open files in their default app straight away, add this to your VS Code settings:
+
+```json
+"openOutside.onClick": "open"
+```
+
 ## Settings
 
 | Setting | What it does |
 | --- | --- |
-| `openOutside.fileTypes` | The file types that open in their default app. Images, videos, sounds, PDFs and Office files to begin with. |
+| `openOutside.fileTypes` | The file types that open outside VS Code. Images, videos, sounds, PDFs, Office files and HTML pages to begin with. |
 | `openOutside.folders` | Whether folders open in the file manager. On to begin with. |
+| `openOutside.onClick` | What Ctrl+click does on a file. `ask` shows the menu, `open` opens it straight away. `ask` to begin with. |
 | `openOutside.showFullPaths` | Asks programs to print links as full paths, by setting `FORCE_HYPERLINK=0` in new terminals. On to begin with. Web links are then printed in full too. |
 
 ## Systems

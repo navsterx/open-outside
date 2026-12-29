@@ -46,6 +46,11 @@ test('The link covers just the path', () => {
   assert.deepEqual([link.startIndex, link.length], [4, 8]);
 });
 
+test('Links say whether they are folders', () => {
+  const kinds = (folder) => findLinks('/a/b.png', { ...linux, fileTypes, stat: () => ({ isDirectory: () => folder }) }).map((link) => link.folder);
+  assert.deepEqual([kinds(true), kinds(false)], [[true], [false]]);
+});
+
 test('Folders can be turned off', () => {
   assert.deepEqual(findLinks('/a/out', { ...linux, fileTypes, folders: false, stat: () => ({ isDirectory: () => true }) }), []);
 });

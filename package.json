@@ -1,8 +1,8 @@
 {
   "name": "open-outside",
   "displayName": "Open Outside: Terminal Links",
-  "description": "Ctrl+click paths in the terminal to open folders and files in their default apps. Handy for previewing what Claude Code and other AI CLIs make for you.",
-  "version": "1.0.1",
+  "description": "Ctrl+click a file in the terminal to open it in its default app, show it in its folder, open it in VS Code or copy its path. Folders open in your file manager. Useful for previewing what Claude Code and other AI CLIs make for you.",
+  "version": "1.1.0",
   "publisher": "navsterx",
   "repository": { "type": "git", "url": "https://github.com/navsterx/open-outside.git" },
   "license": "MIT",
@@ -25,7 +25,7 @@
           "default": [
             "png", "jpg", "jpeg", "gif", "webp", "bmp", "tif", "tiff", "svg", "avif", "heic", "ico", "psd", "kra", "xcf",
             "mp4", "mkv", "webm", "mov", "avi", "ogv", "mp3", "wav", "ogg", "flac", "m4a", "opus",
-            "pdf", "doc", "docx", "odt", "xls", "xlsx", "ods", "ppt", "pptx", "odp", "epub"
+            "pdf", "doc", "docx", "odt", "xls", "xlsx", "ods", "ppt", "pptx", "odp", "epub", "html"
           ],
           "markdownDescription": "File types that open in their default app, without the dot. Everything else opens in VS Code as usual."
         },
@@ -33,6 +33,13 @@
           "type": "boolean",
           "default": true,
           "description": "Open folders in the file manager."
+        },
+        "openOutside.onClick": {
+          "type": "string",
+          "enum": ["ask", "open"],
+          "enumDescriptions": ["Show a menu: open, show in folder, open in VS Code or copy path.", "Open the file in its default app straight away."],
+          "default": "ask",
+          "description": "What Ctrl+click does on a file. Folders always open straight away."
         },
         "openOutside.showFullPaths": {
           "type": "boolean",

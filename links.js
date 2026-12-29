@@ -41,7 +41,7 @@ function findLinks(line, options) {
     try {
       const folder = stat(target).isDirectory();
       if (folder ? folders : types.has(path.extname(target).slice(1).toLowerCase())) {
-        links.push({ startIndex: match.index, length: text.length, target });
+        links.push({ startIndex: match.index, length: text.length, target, folder });
       }
     } catch {
       // There is nothing at that path

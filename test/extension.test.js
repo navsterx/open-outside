@@ -5,8 +5,24 @@ const Module = require('node:module');
 // A pretend VS Code, with just what the extension uses
 const settings = {};
 let settingsChanged;
+let provider;
+let menu; // What the menu showed
+let choice; // The label to pick from it, or nothing to cancel
+let did = []; // What happened after a click
 const vscode = {
-  window: { registerTerminalLinkProvider: () => ({}) },
+  Uri: { file: (path) => path },
+  commands: { executeCommand: async (...args) => did.push(args) },
+  env: { clipboard: { writeText: async (text) => did.push(['copy', text]) } },
+  window: {
+    registerTerminalLinkProvider: (p) => {
+      provider = p;
+      return {};
+    },
+    showQuickPick: async (items, options) => {
+      menu = { labels: items.map((item) => item.label.replace(/^\$\(.*?\) /, '')), title: options.title };
+      return items.find((item) => choice && item.label.endsWith(choice));
+    },
+  },
   workspace: {
     getConfiguration: () => ({ get: (name, fallback) => settings[name] ?? fallback }),
     onDidChangeConfiguration: (listener) => {
@@ -16,7 +32,12 @@ const vscode = {
   },
 };
 const load = Module._load;
-Module._load = (name, ...rest) => (name === 'vscode' ? vscode : load(name, ...rest));
+const spawn = (program, args) => {
+  did.push(['spawn', ...args]);
+  const child = { on: () => child, unref: () => {} };
+  return child;
+};
+Module._load = (name, ...rest) => (name === 'vscode' ? vscode : name === 'child_process' ? { spawn } : load(name, ...rest));
 const { activate } = require('../extension');
 
 test('Programs are asked to print paths in full, unless that is turned off', () => {
@@ -31,4 +52,36 @@ test('Programs are asked to print paths in full, unless that is turned off', () 
   settings.showFullPaths = false;
   settingsChanged({ affectsConfiguration: () => true });
   assert.equal(variables.has('FORCE_HYPERLINK'), false);
+});
+
+async function click(link, { onClick, pick }) {
+  settings.onClick = onClick;
+  [menu, choice, did] = [undefined, pick, []];
+  await provider.handleTerminalLink(link);
+  return did;
+}
+const picture = { target: '/a/shot.png', folder: false };
+
+test('A click shows the menu, unless set to open the file straight away', async () => {
+  assert.deepEqual(await click(picture, { onClick: undefined, pick: 'Open' }), [['spawn', '/a/shot.png']]);
+  assert.equal(menu.title, 'shot.png');
+  assert.deepEqual(await click(picture, { onClick: 'open' }), [['spawn', '/a/shot.png']]);
+  assert.equal(menu, undefined);
+});
+
+test('The menu offers each way to open a file', async () => {
+  assert.deepEqual(await click(picture, { onClick: 'ask', pick: 'Open' }), [['spawn', '/a/shot.png']]);
+  assert.deepEqual(menu, { labels: ['Open', 'Show in folder', 'Open in VS Code', 'Copy path'], title: 'shot.png' });
+  assert.deepEqual(await click(picture, { onClick: 'ask', pick: 'Show in folder' }), [['revealFileInOS', '/a/shot.png']]);
+  assert.deepEqual(await click(picture, { onClick: 'ask', pick: 'Open in VS Code' }), [['vscode.open', '/a/shot.png']]);
+  assert.deepEqual(await click(picture, { onClick: 'ask', pick: 'Copy path' }), [['copy', '/a/shot.png']]);
+});
+
+test('Closing the menu does nothing', async () => {
+  assert.deepEqual(await click(picture, { onClick: 'ask' }), []);
+});
+
+test('Folders open without the menu', async () => {
+  assert.deepEqual(await click({ target: '/a', folder: true }, { onClick: 'ask' }), [['spawn', '/a']]);
+  assert.equal(menu, undefined);
 });
