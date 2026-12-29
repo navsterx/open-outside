@@ -10,10 +10,11 @@ It works with any path printed in the terminal, whether it comes from an AI tool
 
 ## Install
 
-1. Download `open-outside-1.1.2.vsix` from the [latest release](https://github.com/navsterx/open-outside/releases/latest).
-2. In VS Code, open the Extensions panel, then its `...` menu, and choose **Install from VSIX...**
+In VS Code, open the Extensions panel, search for **Open Outside** and click **Install**. Or get it from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=develop4.open-outside).
 
-Or in a terminal: `code --install-extension open-outside-1.1.2.vsix`
+Or in a terminal: `code --install-extension develop4.open-outside`
+
+You can also download the `.vsix` file from the [latest release](https://github.com/navsterx/open-outside/releases/latest). In the Extensions panel, open the `...` menu and choose **Install from VSIX...**
 
 ## Use
 
