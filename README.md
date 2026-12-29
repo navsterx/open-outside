@@ -1,4 +1,4 @@
-# Open Outside: Terminal Links
+# Open Outside: Terminal File Opener
 
 AI tools like Claude Code often finish by giving you a path: a folder of screenshots, an image, a video or a PDF. Normally, Ctrl+clicking it keeps you inside VS Code.
 
