@@ -42,8 +42,47 @@ test('Code, missing files, web addresses and the root are left alone', () => {
 });
 
 test('The link covers just the path', () => {
-  const [link] = findLinks('See /a/b.png: done', { ...linux, fileTypes, stat: () => ({ isDirectory: () => false }) });
-  assert.deepEqual([link.startIndex, link.length], [4, 8]);
+  const covered = (line, file) => {
+    const stat = (p) => {
+      if (p === file) return { isDirectory: () => false };
+      throw new Error('ENOENT');
+    };
+    return findLinks(line, { ...linux, fileTypes, stat }).map((link) => line.substr(link.startIndex, link.length));
+  };
+  assert.deepEqual(covered('See /a/b.png: done', '/a/b.png'), ['/a/b.png']);
+  assert.deepEqual(covered('See /my pics/b 1.png: done', '/my pics/b 1.png'), ['/my pics/b 1.png']);
+});
+
+test('Paths with spaces', () => {
+  const file = '/home/me/My Pictures/shot 1.png';
+  assert.deepEqual(targets(`Saved ${file}.`, { ...linux, files: [file] }), [file]);
+  assert.deepEqual(targets(`Write(${file}) and '~/My Pictures/shot 1.png'`, { ...linux, files: [file] }), [file, file]);
+  assert.deepEqual(targets(`file://${file}`, { ...linux, files: [file] }), [file]);
+  assert.deepEqual(targets('photo (1).png', { ...linux, files: ['/work/photo (1).png'] }), ['/work/photo (1).png']);
+  // Macs put a narrow no-break space before AM and PM
+  const mine = 'Screenshot 2026-12-29 at 10.00.00\u202fAM.png';
+  assert.deepEqual(targets(`Look at ${mine} please`, { ...mac, files: [`/work/${mine}`] }), [`/work/${mine}`]);
+  const pc = 'C:\\Program Files\\out 1\\a b.png';
+  assert.deepEqual(targets(`Saved ${pc}`, { ...windows, files: [pc] }), [pc]);
+});
+
+test('Folders with spaces, taking the longest path that exists', () => {
+  const folders = ['/a/My', '/a/My Pictures'];
+  assert.deepEqual(targets('Saved in /a/My Pictures today', { ...linux, folders }), ['/a/My Pictures']);
+  assert.deepEqual(targets('Saved in /a/My things today', { ...linux, folders }), ['/a/My']);
+  assert.deepEqual(targets('in My Pictures', { ...linux, folders: ['/work/My Pictures'] }), []);
+});
+
+test('Several paths on a line stay separate', () => {
+  const files = ['/work/a.png', '/work/b.png', '/work/c d.png'];
+  assert.deepEqual(targets('a.png b.png c d.png', { ...linux, files }), files);
+  assert.deepEqual(targets('cp x/../a.png y/../b.png', { ...linux, files }), files.slice(0, 2));
+});
+
+test('Long lines are not searched for paths with spaces', () => {
+  const asked = [];
+  targets('a/b '.repeat(5000), { ...linux, asked });
+  assert.equal(asked.length, 5000);
 });
 
 test('Links say whether they are folders', () => {

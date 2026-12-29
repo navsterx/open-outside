@@ -56,7 +56,7 @@ To skip the menu and open files in their default app straight away, add this to 
 ## Limits
 
 - After installing, open a new terminal and start Claude Code there. Links in terminals that were already open can still open in VS Code.
-- Paths with spaces only work as `file://` links with `%20`.
+- Paths with spaces work, but not on lines over 1,000 characters or with a backslash before each space (`My\ Pictures`).
 - A long path that a program has split over two lines isn't recognised.
 - Files on another computer (SSH, WSL, containers) aren't opened, and neither are Windows network paths (`\\server\share`).
 
