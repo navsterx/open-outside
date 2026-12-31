@@ -20,7 +20,7 @@ You can also download the `.vsix` file from the [latest release](https://github.
 
 ## Use
 
-Ctrl+click a path in VS Code's terminal (Cmd+click on a Mac). It understands full paths, `~`, `file://` links and paths relative to the folder you're in.
+Ctrl+click a path in VS Code's terminal (Cmd+click on a Mac). It understands full paths, `~`, `file://` links, paths relative to the folder you're in, and the plain names that `ls` or `ls other-folder` prints.
 
 ## The menu
 
@@ -57,6 +57,8 @@ To skip the menu and open files in their default app straight away, add this to 
 
 - After installing, open a new terminal and start Claude Code there. Links in terminals that were already open can still open in VS Code.
 - Paths with spaces work, but not on lines over 1,000 characters or with a backslash before each space (`My\ Pictures`).
+- To know which folder a name belongs to, it notes which folder each command listed. This needs VS Code 1.93 and [shell integration](https://code.visualstudio.com/docs/terminal/shell-integration), which is on by default for most shells. The notes stay in memory and are never saved or sent.
+- Without shell integration (as in the Windows Command Prompt), or inside another program such as Claude Code, plain names are looked up in the folder you're in. Those with spaces need quotes around them there, which `ls` adds on Linux.
 - A long path that a program has split over two lines isn't recognised.
 - Files on another computer (SSH, WSL, containers) aren't opened, and neither are Windows network paths (`\\server\share`).
 

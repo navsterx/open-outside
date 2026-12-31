@@ -1,11 +1,15 @@
 const { test } = require('node:test');
 const assert = require('node:assert');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
 const Module = require('node:module');
 
 // A pretend VS Code, with just what the extension uses
 const settings = {};
 let settingsChanged;
 let provider;
+let commandStarted;
 let menu; // What the menu showed
 let choice; // The label to pick from it, or nothing to cancel
 let did = []; // What happened after a click
@@ -16,6 +20,10 @@ const vscode = {
   window: {
     registerTerminalLinkProvider: (p) => {
       provider = p;
+      return {};
+    },
+    onDidStartTerminalShellExecution: (listener) => {
+      commandStarted = listener;
       return {};
     },
     showQuickPick: async (items, options) => {
@@ -84,4 +92,18 @@ test('Closing the menu does nothing', async () => {
 test('Folders open without the menu', async () => {
   assert.deepEqual(await click({ target: '/a', folder: true }, { onClick: 'ask' }), [['spawn', '/a']]);
   assert.equal(menu, undefined);
+});
+
+test('Names are looked up in the folder that was listed, even after moving elsewhere', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'open-outside-'));
+  for (const folder of ['docs', 'other/docs']) fs.mkdirSync(path.join(root, folder), { recursive: true });
+  const terminal = { shellIntegration: { cwd: { fsPath: root } } };
+  const linked = () => provider.provideTerminalLinks({ line: 'docs', terminal }).map((link) => link.target);
+  assert.deepEqual(linked(), [path.join(root, 'docs')]);
+
+  commandStarted({ terminal, execution: { cwd: { fsPath: root }, commandLine: { value: 'ls other' }, read: () => ['docs\r\n'] } });
+  await new Promise((resolve) => setImmediate(resolve));
+  terminal.shellIntegration.cwd = { fsPath: os.tmpdir() };
+  assert.deepEqual(linked(), [path.join(root, 'other/docs')]);
+  fs.rmSync(root, { recursive: true });
 });

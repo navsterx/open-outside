@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.6 (31 December 2026)
+
+- Plain folder names, such as those `ls` prints, now open in your file manager instead of VS Code's Explorer. Names with spaces work too.
+- Names from `ls other-folder` open from that folder, and names printed earlier still work after you `cd` elsewhere.
+
 ## 1.1.5 (29 December 2026)
 
 - Paths with spaces now work, such as `/home/me/My Pictures/shot 1.png`.

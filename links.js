@@ -35,27 +35,33 @@ function toAbsolute(text, { cwd, platform, home }) {
 }
 
 function findLinks(line, options) {
-  const { platform = process.platform, home = os.homedir(), stat = fs.statSync, cwd, fileTypes, folders = true } = options;
+  const { platform = process.platform, home = os.homedir(), stat = fs.statSync, cwd, fileTypes, folders = true, listing = false } = options;
   const types = new Set(fileTypes.map((type) => type.replace(/^\./, '').toLowerCase()));
   const links = [];
+  // `cwd` can be several folders. The first one that has the name decides.
   const add = (startIndex, text) => {
-    const target = text && toAbsolute(text, { cwd, platform, home });
-    if (!target) return false;
-    try {
-      const folder = stat(target).isDirectory();
-      if (!(folder ? folders : types.has(path.extname(target).slice(1).toLowerCase()))) return false;
-      links.push({ startIndex, length: text.length, target, folder });
-      return true;
-    } catch {
-      // There is nothing at that path
-      return false;
+    for (const base of [cwd].flat()) {
+      const target = text && toAbsolute(text, { cwd: base, platform, home });
+      if (!target) return false;
+      try {
+        const folder = stat(target).isDirectory();
+        if (!(folder ? folders : types.has(path.extname(target).slice(1).toLowerCase()))) return false;
+        links.push({ startIndex, length: text.length, target, folder });
+        return true;
+      } catch {
+        // There is nothing at that path
+      }
     }
+    return false;
   };
-  if (line.length <= LONGEST_LINE) addSpaced(line, types, add);
-  const spaced = [...links];
-  for (const match of line.matchAll(platform === 'win32' ? WINDOWS : POSIX)) {
-    if (spaced.some((link) => match.index < link.startIndex + link.length && link.startIndex < match.index + match[0].length)) continue;
-    add(match.index, trimEnd(match[0]));
+  const covered = (start, end) => links.some((link) => start < link.startIndex + link.length && link.startIndex < end);
+  const short = line.length <= LONGEST_LINE;
+  if (short) addSpaced(line, types, add, listing);
+  const found = [...line.matchAll(platform === 'win32' ? WINDOWS : POSIX)];
+  // Plain words can be folders too, as in what `ls` prints
+  if (short) found.push(...line.matchAll(WORD));
+  for (const { index, 0: text } of found) {
+    if (!covered(index, index + text.length)) add(index, trimEnd(text));
   }
   return links.sort((a, b) => a.startIndex - b.startIndex);
 }
@@ -63,7 +69,7 @@ function findLinks(line, options) {
 const trimEnd = (text) => text.replace(/[.:!?]+$/, '');
 
 /** Tries several words in a row as one path, longest first, as nothing shows where a path with spaces starts or ends. */
-function addSpaced(line, types, add) {
+function addSpaced(line, types, add, listing) {
   const words = [...line.matchAll(WORD)].map((match) => ({ start: match.index, end: match.index + match[0].length }));
   for (let first = 0; first < words.length; first++) {
     for (let last = Math.min(first + MOST_WORDS, words.length) - 1; last > first; last--) {
@@ -71,7 +77,9 @@ function addSpaced(line, types, add) {
       const text = trimEnd(line.slice(start, words[last].end));
       // "x a/../b.png" would quietly become "b.png"
       if (/\s.*[\\/]\.\.[\\/]/.test(text)) continue;
-      const worthAsking = /[\\/]/.test(text) || types.has(path.extname(text).slice(1).toLowerCase());
+      // On Linux, `ls` puts quotes around names with spaces. Elsewhere any words in a listing could be one.
+      const quoted = /['"]/.test(line[start - 1]) && line[start - 1] === line[words[last].end];
+      const worthAsking = listing || quoted || /[\\/]/.test(text) || types.has(path.extname(text).slice(1).toLowerCase());
       if (worthAsking && add(start, text)) {
         first = last;
         break;
@@ -88,4 +96,4 @@ function opener(target, platform = process.platform) {
   return ['xdg-open', [target]];
 }
 
-module.exports = { findLinks, opener };
+module.exports = { findLinks, opener, toAbsolute };

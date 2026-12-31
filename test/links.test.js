@@ -73,6 +73,27 @@ test('Folders with spaces, taking the longest path that exists', () => {
   assert.deepEqual(targets('in My Pictures', { ...linux, folders: ['/work/My Pictures'] }), []);
 });
 
+test('Plain folder names, as ls prints them', () => {
+  const folders = ['/work/game', '/work/graphify-out', '/work/My Pictures'];
+  const files = ['/work/LICENSE', '/work/shot.png'];
+  const line = "game   LICENSE  graphify-out  shot.png  missing  'My Pictures'";
+  assert.deepEqual(targets(line, { ...linux, folders, files }), ['/work/game', '/work/graphify-out', '/work/shot.png', '/work/My Pictures']);
+  assert.deepEqual(targets(line, { ...linux, files }), ['/work/shot.png']);
+  assert.deepEqual(targets('game', { ...linux, cwd: undefined, folders }), []);
+});
+
+test('Macs and Windows print names with spaces without quotes', () => {
+  const folders = ['/work/My Pictures', '/work/docs'];
+  assert.deepEqual(targets('docs    My Pictures   notes', { ...mac, folders, listing: true }), ['/work/docs', '/work/My Pictures']);
+  assert.deepEqual(targets('look in My Pictures', { ...mac, folders }), []);
+});
+
+test('The first folder that has the name decides', () => {
+  const cwd = ['/other', '/work'];
+  assert.deepEqual(targets('docs game', { ...linux, cwd, folders: ['/other/docs', '/work/docs', '/work/game'] }), ['/other/docs', '/work/game']);
+  assert.deepEqual(targets('docs', { ...linux, cwd, files: ['/other/docs'], folders: ['/work/docs'] }), []);
+});
+
 test('Several paths on a line stay separate', () => {
   const files = ['/work/a.png', '/work/b.png', '/work/c d.png'];
   assert.deepEqual(targets('a.png b.png c d.png', { ...linux, files }), files);
